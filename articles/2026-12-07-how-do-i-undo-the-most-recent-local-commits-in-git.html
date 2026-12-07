@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Undo Your Last Local Git Commit Without Losing Your Mind | CodeFixer Pro</title>
+  <meta name="description" content="I accidentally committed the wrong files to Git but haven't pushed the commit to the server yet. How do I undo those commits from the local repository?" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="../index.html" class="logo"><span class="logo-icon">⚡</span><span>CodeFixer <em>Pro</em></span></a>
+      <nav><a href="../index.html#articles">Articles</a><a href="../index.html#topics">Topics</a></nav>
+    </div>
+  </header>
+
+  <main class="article-page">
+    <a href="../index.html" class="back-link">← Back to Home</a>
+
+    <!-- 語言切換按鈕 -->
+    <div class="lang-switcher">
+      <button class="lang-btn active" id="btn-en" onclick="switchLang('en')">🇺🇸 English</button>
+      <button class="lang-btn" id="btn-zh" onclick="switchLang('zh')">🇹🇼 繁體中文</button>
+    </div>
+
+    <!-- 英文版 -->
+    <div id="content-en">
+      <header class="article-header">
+        <div class="card-meta">
+          <span class="card-tag tag-python">Git</span>
+          <span class="card-date">2026-12-07</span>
+        </div>
+        <h1>How to Undo Your Last Local Git Commit Without Losing Your Mind</h1>
+        <p class="summary">Source: <a href="https://stackoverflow.com/questions/927358/how-do-i-undo-the-most-recent-local-commits-in-git" target="_blank" rel="noopener">Stack Overflow ↗</a> · 27250 votes</p>
+      </header>
+      <hr class="article-divider" />
+      <div class="article-body"><p>I still remember the first time I accidentally committed a massive, half-baked feature branch to my local repository instead of the tiny hotfix I intended to push. I spent about three hours staring at my screen in total panic, convinced that I had permanently mangled my commit history and would have to manually copy-paste code back into files like it was 1999. It’s a rite of passage for every developer, but once you learn the right commands, you realize Git is much more forgiving than it feels in the heat of the moment.</p>
+
+<p>The root cause of this frustration is usually just a simple lapse in focus or a "git commit -a" command that was a little too eager. When you make a commit, Git takes a snapshot of your current staged changes and moves the HEAD pointer forward. If you haven't pushed those changes to a remote server yet, that history exists entirely on your machine. Because it’s local-only, you aren't actually breaking the build for your teammates; you’re just dealing with a local state that doesn't match your intent.</p>
+
+<p>To fix this, I always reach for <code>git reset</code>. The beauty of this command is that it moves your HEAD pointer back to a previous state without necessarily deleting your work. If you want to undo the commit but keep your changes in your staging area so you can tweak them, I use:</p>
+
+<pre><code class="language-bash">
+git reset --soft HEAD~1
+</code></pre>
+
+<p>If you realize you made a huge mess and you want to wipe those changes entirely—effectively acting like that commit never happened—you’ll want to use the hard reset. Be careful with this one, because it will permanently delete your work:</p>
+
+<pre><code class="language-bash">
+git reset --hard HEAD~1
+</code></pre>
+
+<p>If you just want to unstage the files but keep your code intact in your working directory, just drop the flag: <code>git reset HEAD~1</code>. Once you run that, your code stays exactly as it was, but your commit history is wiped clean as if you’d never typed the command in the first place.</p>
+
+<p>To prevent this from happening again, I’ve started making it a habit to run <code>git status</code> every single time before I commit. It takes two seconds, but it forces me to look at exactly which files are staged, which usually snaps me out of autopilot before I commit the wrong thing.</p>
+
+<p>Give these commands a shot next time you’re in a bind, and you’ll be back on track in no time. Happy coding, and try not to sweat the small stuff!</p></div>
+    </div>
+
+    <!-- 中文版 -->
+    <div id="content-zh" style="display:none">
+      <header class="article-header">
+        <div class="card-meta">
+          <span class="card-tag tag-python">Git</span>
+          <span class="card-date">2026-12-07</span>
+        </div>
+        <h1>哎呀手滑了！Git commit 錯了怎麼辦？別慌，這招教你安全撤回</h1>
+        <p class="summary">來源：<a href="https://stackoverflow.com/questions/927358/how-do-i-undo-the-most-recent-local-commits-in-git" target="_blank" rel="noopener">Stack Overflow ↗</a> · 27250 票</p>
+      </header>
+      <hr class="article-divider" />
+      <div class="article-body"><p>記得有次半夜趕工，當時腦袋已經變成漿糊，想說要把測試用的 log 檔案移除，結果順手就 git add . 加 git commit -m "fix bugs" 給它送出去了。等到我發現那些亂七八糟的除錯訊息全部進了紀錄，甚至還包含了一些不該出現的機密設定檔時，心臟真的差點停掉，那種「我剛剛到底做了什麼」的絕望感，絕對是每個工程師的惡夢。</p>
+
+<p>其實發生這種事，通常就是因為我們對 Git 的狀態機還不夠熟，或者就是單純的「手比腦快」。簡單來說，當你執行 commit 時，Git 會把你的變更打包成一個紀錄點（commit object）並更新指標，但因為你還沒 push 到遠端，這個紀錄點目前只存在你的電腦裡。所以，這其實是 Git 給你的「後悔藥」機會，只要還沒對外公開，這些紀錄基本上是可以隨意揉捏的。</p>
+
+<p>當我發現 commit 錯了，我第一時間絕對是先查 <code>git log</code> 確認我現在的位置，然後直接祭出 <code>git reset</code> 這個大絕招。如果你只是想撤銷 commit，但想保留你寫好的那些程式碼（畢竟重寫太痛苦了），我通常會用這行指令：</p>
+
+<pre><code class="language-bash">
+git reset --soft HEAD~1
+</code></pre>
+
+<p>這行指令的意思是「把指標往回移一個版本，但把變更留在暫存區（Staging Area）」。這樣你就可以直接修正那些弄錯的檔案，重新 add 再 commit 一次，完全不用怕程式碼消失。但如果你的情況是「整包爛掉想直接捨棄」，那就可以改用 <code>--hard</code>：</p>
+
+<pre><code class="language-bash">
+git reset --hard HEAD~1
+</code></pre>
+
+<p>不過用 <code>--hard</code> 要非常小心，因為它會直接把你的修改全部抹除，真的會讓你體驗到什麼叫「心碎的感覺」。所以每次執行前，我一定會再三確認狀態。</p>
+
+<p>為了避免這種心驚膽跳的狀況，我現在養成了一個習慣，就是 commit 之前一定會先打 <code>git status</code> 看一下清單。如果覺得自己很容易手滑，也可以在 IDE 裡裝個 Git GUI 工具，像是 VS Code 內建的 Git 面板就很直觀，可以看到到底加了哪些檔案進去，這樣在按下那個勾勾之前，至少還有個緩衝的視覺檢查。</p>
+
+<p>Git 的指令雖然有時候很讓人崩潰，但只要搞懂了原理，它其實比想像中寬容很多。下次如果不小心 commit 錯了，深呼吸，冷靜把指標移回來就好，沒什麼大不了的！</p></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="logo">⚡ CodeFixer Pro</span>
+      <div style="display: flex; gap: 20px; font-size: 0.9rem;">
+        <a href="../about.html" style="color: var(--text-muted); text-decoration: none;">About</a>
+        <a href="../privacy.html" style="color: var(--text-muted); text-decoration: none;">Privacy Policy</a>
+      </div>
+      <p style="margin-top: 15px;">© 2026 CodeFixer Pro. Built for developers worldwide.</p>
+    </div>
+  </footer>
+
+  <script>
+    function switchLang(lang) {
+      document.getElementById('content-en').style.display = lang === 'en' ? 'block' : 'none';
+      document.getElementById('content-zh').style.display = lang === 'zh' ? 'block' : 'none';
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
+    }
+  </script>
+</body>
+</html>

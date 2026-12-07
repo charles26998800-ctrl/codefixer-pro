@@ -1,5 +1,49 @@
 [
   {
+    "slug": "2026-12-07-how-do-i-undo-the-most-recent-local-commits-in-git",
+    "date": "2026-12-07",
+    "en_title": "How to Undo Your Last Local Git Commit Without Losing Your Mind",
+    "zh_title": "哎呀手滑了！Git commit 錯了怎麼辦？別慌，這招教你安全撤回",
+    "description": "I accidentally committed the wrong files to Git but haven't pushed the commit to the server yet. How do I undo those commits from the local repository?",
+    "tag_label": "Git",
+    "tag_class": "tag-python",
+    "votes": "27250",
+    "source": "https://stackoverflow.com/questions/927358/how-do-i-undo-the-most-recent-local-commits-in-git"
+  },
+  {
+    "slug": "2026-12-07-error-message-quoterror0308010cdigital-envelope-ro",
+    "date": "2026-12-07",
+    "en_title": "Dealing with the dreaded \"digital envelope routines::unsupported\" error in React",
+    "zh_title": "Node.js 升級後 React 專案直接炸開？解決 error:0308010C 的崩潰經驗",
+    "description": "I created the default IntelliJ IDEA React project and got this: Error: error:0308010C:digital envelope routines::unsupported at new Hash (node:internal/crypto/hash:67:19) at Object.createHash (node:crypto:130:10) at module.exports (/Users/user/Programming Documents/WebServer/untitled/node_modules/we",
+    "tag_label": "React",
+    "tag_class": "tag-nextjs",
+    "votes": "2573",
+    "source": "https://stackoverflow.com/questions/69692842/error-message-error0308010cdigital-envelope-routinesunsupported"
+  },
+  {
+    "slug": "2026-12-07-how-to-fix-docker-permission-denied",
+    "date": "2026-12-07",
+    "en_title": "Fixing the \"Docker: Permission Denied\" Error on Ubuntu",
+    "zh_title": "每次都要加 sudo 真的很煩！解決 Docker Permission Denied 的正確姿勢",
+    "description": "I installed Docker on my Ubuntu machine. When I run sudo docker run hello-world it works. But if I write the command without sudo docker run hello-world it displays the following: docker: Got permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Post h",
+    "tag_label": "Docker",
+    "tag_class": "tag-docker",
+    "votes": "1420",
+    "source": "https://stackoverflow.com/questions/48957195/how-to-fix-docker-permission-denied"
+  },
+  {
+    "slug": "2026-12-07-how-do-i-check-whether-a-file-exists-without-excep",
+    "date": "2026-12-07",
+    "en_title": "How to Check If a File Exists in Python Without Using Try-Except Blocks",
+    "zh_title": "Python 檢查檔案是否存在，別再寫那種醜死人的 try-except 了！",
+    "description": "How do I check whether a file exists or not, without using the try statement?",
+    "tag_label": "Python",
+    "tag_class": "tag-python",
+    "votes": "7351",
+    "source": "https://stackoverflow.com/questions/82831/how-do-i-check-whether-a-file-exists-without-exceptions"
+  },
+  {
     "slug": "2026-12-06-react-18-hydration-failed-because-the-initial-ui-d",
     "date": "2026-12-06",
     "en_title": "How to Fix the \"Hydration Failed\" Error in Next.js and React 18",
