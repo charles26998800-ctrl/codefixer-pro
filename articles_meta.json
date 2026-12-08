@@ -1,5 +1,60 @@
 [
   {
+    "slug": "2026-12-08-how-can-i-use-local-docker-images-with-minikube",
+    "date": "2026-12-08",
+    "en_title": "How to Use Local Docker Images with Minikube Without Pulling Your Hair Out",
+    "zh_title": "為什麼 Minikube 總是讀不到我剛打包好的 Docker image？",
+    "description": "I have several Docker images that I want to use with Minikube . I don't want to first have to upload and then download the same image instead of just using the local image directly. How do I do this? Stuff I tried: 1. I tried running these commands (separately, deleting the instances of Minikube bot",
+    "tag_label": "Kubernetes",
+    "tag_class": "tag-docker",
+    "votes": "690",
+    "source": "https://stackoverflow.com/questions/42564058/how-can-i-use-local-docker-images-with-minikube"
+  },
+  {
+    "slug": "2026-12-08-how-do-i-undo-the-most-recent-local-commits-in-git",
+    "date": "2026-12-08",
+    "en_title": "How to Undo Your Most Recent Local Git Commits Without Panicking",
+    "zh_title": "手滑 Commit 了怎麼辦？Git 本地撤銷紀錄的實戰指南",
+    "description": "I accidentally committed the wrong files to Git but haven't pushed the commit to the server yet. How do I undo those commits from the local repository?",
+    "tag_label": "Git",
+    "tag_class": "tag-python",
+    "votes": "27250",
+    "source": "https://stackoverflow.com/questions/927358/how-do-i-undo-the-most-recent-local-commits-in-git"
+  },
+  {
+    "slug": "2026-12-08-react-18-hydration-failed-because-the-initial-ui-d",
+    "date": "2026-12-08",
+    "en_title": "How to Fix \"Hydration failed\" Errors in Next.js and React 18",
+    "zh_title": "React 18 的 Hydration Error：別讓 SSR 成為你的惡夢",
+    "description": "I'm trying to get SSR working in my app, but I get the error: Hydration failed because the initial UI does not match what was rendered on the server. Live demo code is here . Live demo of problem is here (open dev tools console to see the errors): File App.js import React from &quot;react&quot;; cla",
+    "tag_label": "Next.js",
+    "tag_class": "tag-nextjs",
+    "votes": "341",
+    "source": "https://stackoverflow.com/questions/71706064/react-18-hydration-failed-because-the-initial-ui-does-not-match-what-was-render"
+  },
+  {
+    "slug": "2026-12-08-error-message-quoterror0308010cdigital-envelope-ro",
+    "date": "2026-12-08",
+    "en_title": "Why Your React App is Crashing with \"digital envelope routines::unsupported\"",
+    "zh_title": "救命！React 啟動噴出 error:0308010C，Node.js 版本升級後的惡夢",
+    "description": "I created the default IntelliJ IDEA React project and got this: Error: error:0308010C:digital envelope routines::unsupported at new Hash (node:internal/crypto/hash:67:19) at Object.createHash (node:crypto:130:10) at module.exports (/Users/user/Programming Documents/WebServer/untitled/node_modules/we",
+    "tag_label": "React",
+    "tag_class": "tag-nextjs",
+    "votes": "2573",
+    "source": "https://stackoverflow.com/questions/69692842/error-message-error0308010cdigital-envelope-routinesunsupported"
+  },
+  {
+    "slug": "2026-12-08-runtimeerror-input-type-torchfloattensor-and-weigh",
+    "date": "2026-12-08",
+    "en_title": "How to Fix \"RuntimeError: Input type and weight type should be the same\" in PyTorch",
+    "zh_title": "PyTorch 報錯：Input type 和 weight type 不一致，真的會讓人想把鍵盤砸了",
+    "description": "This: device = torch.device(&quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;) model.to(device) for data in dataloader: inputs, labels = data outputs = model(inputs) Gives the error: RuntimeError: Input type (torch.FloatTensor) and weight type (torch.cuda.FloatTensor) should be the ",
+    "tag_label": "AI / PyTorch",
+    "tag_class": "tag-ai",
+    "votes": "202",
+    "source": "https://stackoverflow.com/questions/59013109/runtimeerror-input-type-torch-floattensor-and-weight-type-torch-cuda-floatte"
+  },
+  {
     "slug": "2026-12-07-how-do-i-undo-the-most-recent-local-commits-in-git",
     "date": "2026-12-07",
     "en_title": "How to Undo Your Last Local Git Commit Without Losing Your Mind",
