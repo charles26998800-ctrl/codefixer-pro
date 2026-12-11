@@ -1,5 +1,27 @@
 [
   {
+    "slug": "2026-12-11-react-18-hydration-failed-because-the-initial-ui-d",
+    "date": "2026-12-11",
+    "en_title": "Fixing the \"Hydration Failed\" Error in Next.js: A Practical Guide",
+    "zh_title": "救命！React 18 的 Hydration Error 到底要怎麼解？",
+    "description": "I'm trying to get SSR working in my app, but I get the error: Hydration failed because the initial UI does not match what was rendered on the server. Live demo code is here . Live demo of problem is here (open dev tools console to see the errors): File App.js import React from &quot;react&quot;; cla",
+    "tag_label": "Next.js",
+    "tag_class": "tag-nextjs",
+    "votes": "341",
+    "source": "https://stackoverflow.com/questions/71706064/react-18-hydration-failed-because-the-initial-ui-does-not-match-what-was-render"
+  },
+  {
+    "slug": "2026-12-11-how-to-fix-docker-permission-denied",
+    "date": "2026-12-11",
+    "en_title": "Why You're Getting \"Docker: Permission Denied\" (And How to Fix It Once and For All)",
+    "zh_title": "Docker 老是跳 Permission denied？別再無腦加 sudo 了！",
+    "description": "I installed Docker on my Ubuntu machine. When I run sudo docker run hello-world it works. But if I write the command without sudo docker run hello-world it displays the following: docker: Got permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Post h",
+    "tag_label": "Docker",
+    "tag_class": "tag-docker",
+    "votes": "1421",
+    "source": "https://stackoverflow.com/questions/48957195/how-to-fix-docker-permission-denied"
+  },
+  {
     "slug": "2026-12-08-how-can-i-use-local-docker-images-with-minikube",
     "date": "2026-12-08",
     "en_title": "How to Use Local Docker Images with Minikube Without Pulling Your Hair Out",
