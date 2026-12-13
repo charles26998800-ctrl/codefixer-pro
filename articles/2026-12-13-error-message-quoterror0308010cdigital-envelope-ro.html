@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solving the "digital envelope routines::unsupported" Error in React | CodeFixer Pro</title>
+  <meta name="description" content="I created the default IntelliJ IDEA React project and got this: Error: error:0308010C:digital envelope routines::unsupported at new Hash (node:internal/cry" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="../index.html" class="logo"><span class="logo-icon">⚡</span><span>CodeFixer <em>Pro</em></span></a>
+      <nav><a href="../index.html#articles">Articles</a><a href="../index.html#topics">Topics</a></nav>
+    </div>
+  </header>
+
+  <main class="article-page">
+    <a href="../index.html" class="back-link">← Back to Home</a>
+
+    <!-- 語言切換按鈕 -->
+    <div class="lang-switcher">
+      <button class="lang-btn active" id="btn-en" onclick="switchLang('en')">🇺🇸 English</button>
+      <button class="lang-btn" id="btn-zh" onclick="switchLang('zh')">🇹🇼 繁體中文</button>
+    </div>
+
+    <!-- 英文版 -->
+    <div id="content-en">
+      <header class="article-header">
+        <div class="card-meta">
+          <span class="card-tag tag-nextjs">React</span>
+          <span class="card-date">2026-12-13</span>
+        </div>
+        <h1>Solving the "digital envelope routines::unsupported" Error in React</h1>
+        <p class="summary">Source: <a href="https://stackoverflow.com/questions/69692842/error-message-error0308010cdigital-envelope-routinesunsupported" target="_blank" rel="noopener">Stack Overflow ↗</a> · 2573 votes</p>
+      </header>
+      <hr class="article-divider" />
+      <div class="article-body"><p>I still remember the first time this error hit me. I had just spun up a fresh React project to prototype a new feature, feeling productive and ready to go, when my terminal suddenly exploded with an <code>error:0308010C:digital envelope routines::unsupported</code> message. I spent a solid two hours staring at my screen, convinced that my entire environment was corrupted or that I’d somehow broken Node.js itself, only to realize it was just a massive mismatch between my shiny new Node version and an older project configuration.</p>
+
+<p>This whole mess boils down to OpenSSL 3.0, which was introduced in Node.js version 17 and later. Basically, the newer version of Node tightened up its security protocols, and older versions of Webpack—which most React projects rely on—use an algorithm that Node now considers "insecure" or unsupported. It’s a classic case of your tooling getting an upgrade that your legacy dependencies aren't quite ready to handle yet. If you’re running Node 17, 18, 20, or higher, you’re likely going to run into this wall if your project’s build dependencies haven't been updated to modern standards.</p>
+
+<p>To fix this, I don't recommend trying to downgrade Node if you can avoid it, because that’s just asking for more headaches down the road. Instead, the quickest way to get moving again is to tell Node to use the "legacy" OpenSSL provider. You can do this by setting an environment variable before your start command kicks off. If you're on a Mac or Linux machine, you just need to modify your <code>package.json</code> file to look like this:</p>
+
+<pre><code class="language-json">
+"scripts": {
+  "start": "export NODE_OPTIONS=--openssl-legacy-provider &amp;&amp; react-scripts start",
+  "build": "export NODE_OPTIONS=--openssl-legacy-provider &amp;&amp; react-scripts build"
+}
+</code></pre>
+
+<p>If you’re working on Windows, the syntax changes slightly because you'll need to use <code>set</code> instead of <code>export</code>:</p>
+
+<pre><code class="language-json">
+"scripts": {
+  "start": "set NODE_OPTIONS=--openssl-legacy-provider &amp;&amp; react-scripts start",
+  "build": "set NODE_OPTIONS=--openssl-legacy-provider &amp;&amp; react-scripts build"
+}
+</code></pre>
+
+<p>Alternatively, if you want a platform-agnostic way to handle this without touching your <code>package.json</code> every time, you can install the <code>cross-env</code> package. It’s a lifesaver for keeping your scripts consistent across different operating systems. Just run <code>npm install cross-env --save-dev</code> and update your scripts to use <code>cross-env NODE_OPTIONS=--openssl-legacy-provider</code>.</p>
+
+<p>To prevent this from becoming a recurring nightmare, I’ve made it a habit to check the <code>engines</code> field in my <code>package.json</code> whenever I start a new project or clone an old one. Keeping your Node version aligned with what your project actually expects is the best way to avoid these cryptic crypto errors. Whenever you're working on a team, make sure everyone is using the same version of Node, preferably by using a <code>.nvmrc</code> file in the root of your project so everyone stays synced up.</p>
+
+<p>Hope this gets your build back on track so you can get back to writing actual code. Happy debugging!</p></div>
+    </div>
+
+    <!-- 中文版 -->
+    <div id="content-zh" style="display:none">
+      <header class="article-header">
+        <div class="card-meta">
+          <span class="card-tag tag-nextjs">React</span>
+          <span class="card-date">2026-12-13</span>
+        </div>
+        <h1>React 開發崩潰實錄：解決 error:0308010C 的惡夢</h1>
+        <p class="summary">來源：<a href="https://stackoverflow.com/questions/69692842/error-message-error0308010cdigital-envelope-routinesunsupported" target="_blank" rel="noopener">Stack Overflow ↗</a> · 2573 票</p>
+      </header>
+      <hr class="article-divider" />
+      <div class="article-body"><p>那天早上我剛接手一個舊的 React 專案，想說先跑個 <code>npm start</code> 暖暖身，結果終端機直接噴出一堆紅通通的錯誤訊息，那個 <code>digital envelope routines::unsupported</code> 看得我頭皮發麻。我當時真的差點原地崩潰，心想「不是吧，我連程式碼都還沒改，這環境是想逼死誰啊？」</p>
+
+<p>其實這問題的罪魁禍首是 Node.js 的版本升級。從 Node 17 開始，OpenSSL 3.0 變成了預設設定，這玩意兒對加密演算法的安全性要求變高了，導致一些舊版的 Webpack（特別是 v4）在處理雜湊運算時，因為演算法過舊而被系統直接擋掉。說白了，就是你的新環境太「嚴格」，不准舊專案用那種「過時的加密方式」來打包程式，於是整個建置流程就這樣當場翻車。</p>
+
+<p>我當時試過重新刪除 <code>node_modules</code> 再安裝，甚至想過要把 Node 版本降回去，但後來發現其實有一個最快的方法。只要告訴 Node.js 讓它先暫時「放寬標準」，就能繞過這個限制。你只需要在啟動指令前面加上一段 <code>NODE_OPTIONS</code> 的環境變數設定。如果你是用 Linux 或 macOS，直接在終端機輸入：</p>
+
+<pre><code class="language-bash">
+export NODE_OPTIONS=--openssl-legacy-provider
+npm start
+</code></pre>
+
+<p>如果你是用 Windows 的 PowerShell，指令長這樣：</p>
+
+<pre><code class="language-powershell">
+$env:NODE_OPTIONS = "--openssl-legacy-provider"
+npm start
+</code></pre>
+
+<p>當然，如果你不想每次啟動都要打這一串，最方便的做法就是把這段直接寫進 <code>package.json</code> 的 <code>scripts</code> 裡，像這樣修改你的 start 指令：</p>
+
+<pre><code class="language-json">
+"scripts": {
+  "start": "react-scripts --openssl-legacy-provider start",
+  "build": "react-scripts --openssl-legacy-provider build"
+}
+</code></pre>
+
+<p>為了避免哪天又突然被這類環境問題搞到懷疑人生，我強烈建議大家平時開發一定要用 <code>nvm</code> (Node Version Manager) 來管理版本。畢竟每個專案依賴的環境真的差很大，透過 <code>nvm use</code> 切換版本，比直接硬幹環境配置要省心多了。</p>
+
+<p>搞定之後看到那熟悉的「Compiled successfully」，真的會覺得人生又充滿了希望。下次遇到這種奇怪的錯誤代碼，先別慌，通常都是環境設定在鬧脾氣而已！</p></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="logo">⚡ CodeFixer Pro</span>
+      <div style="display: flex; gap: 20px; font-size: 0.9rem;">
+        <a href="../about.html" style="color: var(--text-muted); text-decoration: none;">About</a>
+        <a href="../privacy.html" style="color: var(--text-muted); text-decoration: none;">Privacy Policy</a>
+      </div>
+      <p style="margin-top: 15px;">© 2026 CodeFixer Pro. Built for developers worldwide.</p>
+    </div>
+  </footer>
+
+  <script>
+    function switchLang(lang) {
+      document.getElementById('content-en').style.display = lang === 'en' ? 'block' : 'none';
+      document.getElementById('content-zh').style.display = lang === 'zh' ? 'block' : 'none';
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
+    }
+  </script>
+</body>
+</html>
