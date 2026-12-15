@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Fix the "Docker: Permission Denied" Error on Ubuntu | CodeFixer Pro</title>
+  <meta name="description" content="I installed Docker on my Ubuntu machine. When I run sudo docker run hello-world it works. But if I write the command without sudo docker run hello-world it" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="../index.html" class="logo"><span class="logo-icon">⚡</span><span>CodeFixer <em>Pro</em></span></a>
+      <nav><a href="../index.html#articles">Articles</a><a href="../index.html#topics">Topics</a></nav>
+    </div>
+  </header>
+
+  <main class="article-page">
+    <a href="../index.html" class="back-link">← Back to Home</a>
+
+    <!-- 語言切換按鈕 -->
+    <div class="lang-switcher">
+      <button class="lang-btn active" id="btn-en" onclick="switchLang('en')">🇺🇸 English</button>
+      <button class="lang-btn" id="btn-zh" onclick="switchLang('zh')">🇹🇼 繁體中文</button>
+    </div>
+
+    <!-- 英文版 -->
+    <div id="content-en">
+      <header class="article-header">
+        <div class="card-meta">
+          <span class="card-tag tag-docker">Docker</span>
+          <span class="card-date">2026-12-15</span>
+        </div>
+        <h1>How to Fix the "Docker: Permission Denied" Error on Ubuntu</h1>
+        <p class="summary">Source: <a href="https://stackoverflow.com/questions/48957195/how-to-fix-docker-permission-denied" target="_blank" rel="noopener">Stack Overflow ↗</a> · 1421 votes</p>
+      </header>
+      <hr class="article-divider" />
+      <div class="article-body"><p>I still remember the first time I set up Docker on a fresh Ubuntu install, feeling like a total pro until I tried to run my first container. I spent a good hour convinced my installation was corrupted, frantically reinstalling packages and restarting my machine, only to realize I was just missing a simple user group configuration. It’s one of those classic "gotcha" moments that makes you feel like a complete beginner, even if you’ve been shipping code for years.</p>
+
+<p>The reason you’re hitting that "Permission denied" wall is pretty straightforward once you look under the hood. By default, the Docker daemon binds to a Unix socket owned by the <code>root</code> user, not your local user account. When you run a command without <code>sudo</code>, the Docker client tries to communicate with that socket, but the Linux kernel shuts it down because your user doesn't have the required permissions. It’s a security feature designed to keep unauthorized users from messing with the daemon, but it definitely adds a layer of friction to your daily development workflow.</p>
+
+<p>To fix this for good, you need to add your user to the <code>docker</code> group, which grants you the necessary permissions to interact with the socket without needing root privileges every single time. Start by creating the group if it doesn't exist, though the Docker installation process usually handles this for you. Then, add your current user to that group by running this command in your terminal:</p>
+
+<pre><code class="language-bash">
+sudo usermod -aG docker $USER
+</code></pre>
+
+<p>After you run that, the change won't take effect immediately because your shell session still thinks you’re just a regular user. You’ll need to either log out and log back in or, for a quicker fix, run <code>newgrp docker</code> to refresh your group membership for the current session. Once you've done that, go ahead and verify it worked by running <code>docker run hello-world</code> without the <code>sudo</code> prefix. If it prints the success message, you’re golden.</p>
+
+<p>The best way to prevent this from ruining your flow in the future is to make group management part of your automated environment setup scripts. Whenever I spin up a new dev machine or a fresh CI runner, I include the <code>usermod</code> command in my initial bootstrap script so I never have to deal with these permission headaches again.</p>
+
+<p>Hope this saves you the headache it caused me! Happy coding and enjoy running your containers without the extra typing.</p></div>
+    </div>
+
+    <!-- 中文版 -->
+    <div id="content-zh" style="display:none">
+      <header class="article-header">
+        <div class="card-meta">
+          <span class="card-tag tag-docker">Docker</span>
+          <span class="card-date">2026-12-15</span>
+        </div>
+        <h1>為什麼一定要加 sudo？解決 Docker 權限被拒絕的煩惱</h1>
+        <p class="summary">來源：<a href="https://stackoverflow.com/questions/48957195/how-to-fix-docker-permission-denied" target="_blank" rel="noopener">Stack Overflow ↗</a> · 1421 票</p>
+      </header>
+      <hr class="article-divider" />
+      <div class="article-body"><p>剛開始接觸 Docker 時，我真的被這個權限問題搞到快崩潰。記得那天下午我急著要跑一個容器化的專案，結果不管打什麼指令，終端機都冷冰冰地吐出 <code>Permission denied</code>，我當時心想：「明明是我自己安裝的軟體，為什麼連執行個 hello-world 都要像在求系統施捨權限一樣？」最痛苦的莫過於每次都要多打五個字母的 <code>sudo</code>，而且還得一直輸入密碼，那種開發節奏被打斷的感覺，真的會讓人很想直接把鍵盤砸了。</p>
+
+<p>會發生這種事，其實是因為 Docker 在安裝後，它的守護程序（daemon）預設是綁定在 unix socket 上的，而這個 socket 檔案的擁有者是 root。這意味著，除非你有 root 權限，否則系統會基於安全考量，直接拒絕你對這個 socket 的存取請求。這也是為什麼加上 <code>sudo</code> 就能解決，因為你直接獲取了最高權限來繞過檢查，但長期這樣搞下來，不僅麻煩，還容易養成亂用 <code>sudo</code> 的壞習慣。</p>
+
+<p>要一勞永逸解決這個問題，其實非常簡單，只要把你的當前使用者加到 <code>docker</code> 這個群組裡就行了。你可以先用 <code>sudo groupadd docker</code> 確保群組存在，接著執行 <code>sudo usermod -aG docker $USER</code> 把自己加進去，最後別忘了執行 <code>newgrp docker</code> 讓變更立即生效，或者乾脆重新登入一次系統。這樣以後你就能像個正常人一樣，直接輸入 <code>docker run hello-world</code> 而不用再被密碼檢查卡住了。</p>
+
+<p>如果你不想以後再因為這些權限問題手忙腳亂，我強烈建議你養成習慣，在安裝完 Docker 的第一時間就先處理好群組權限設定。只要設定好一次，以後開發環境的體驗會順暢很多，再也不用為了跑個容器在那邊重複打密碼，真心推薦大家一定要設定好再開始開發。</p>
+
+<p>搞定這個小麻煩後，終於可以專心寫程式，不用再跟終端機吵架啦！</p></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="logo">⚡ CodeFixer Pro</span>
+      <div style="display: flex; gap: 20px; font-size: 0.9rem;">
+        <a href="../about.html" style="color: var(--text-muted); text-decoration: none;">About</a>
+        <a href="../privacy.html" style="color: var(--text-muted); text-decoration: none;">Privacy Policy</a>
+      </div>
+      <p style="margin-top: 15px;">© 2026 CodeFixer Pro. Built for developers worldwide.</p>
+    </div>
+  </footer>
+
+  <script>
+    function switchLang(lang) {
+      document.getElementById('content-en').style.display = lang === 'en' ? 'block' : 'none';
+      document.getElementById('content-zh').style.display = lang === 'zh' ? 'block' : 'none';
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
+    }
+  </script>
+</body>
+</html>
