@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Why You Keep Getting "Permission Denied" With Docker on Ubuntu | CodeFixer Pro</title>
+  <meta name="description" content="I installed Docker on my Ubuntu machine. When I run sudo docker run hello-world it works. But if I write the command without sudo docker run hello-world it" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="../index.html" class="logo"><span class="logo-icon">⚡</span><span>CodeFixer <em>Pro</em></span></a>
+      <nav><a href="../index.html#articles">Articles</a><a href="../index.html#topics">Topics</a></nav>
+    </div>
+  </header>
+
+  <main class="article-page">
+    <a href="../index.html" class="back-link">← Back to Home</a>
+
+    <!-- 語言切換按鈕 -->
+    <div class="lang-switcher">
+      <button class="lang-btn active" id="btn-en" onclick="switchLang('en')">🇺🇸 English</button>
+      <button class="lang-btn" id="btn-zh" onclick="switchLang('zh')">🇹🇼 繁體中文</button>
+    </div>
+
+    <!-- 英文版 -->
+    <div id="content-en">
+      <header class="article-header">
+        <div class="card-meta">
+          <span class="card-tag tag-docker">Docker</span>
+          <span class="card-date">2026-12-16</span>
+        </div>
+        <h1>Why You Keep Getting "Permission Denied" With Docker on Ubuntu</h1>
+        <p class="summary">Source: <a href="https://stackoverflow.com/questions/48957195/how-to-fix-docker-permission-denied" target="_blank" rel="noopener">Stack Overflow ↗</a> · 1421 votes</p>
+      </header>
+      <hr class="article-divider" />
+      <div class="article-body"><p>I still remember the first time I set up Docker on my shiny new Ubuntu workstation back in the day. I was so excited to start containerizing my services that I didn't stop to think about user permissions, and after about three hours of banging my head against the desk because my scripts kept failing, I realized I was just being a lazy developer. It’s one of those classic "welcome to Linux" moments that makes you feel like an absolute beginner all over again, even if you’ve been coding for years.</p>
+
+<p>The reason you’re running into this is actually pretty straightforward once you stop to look at the filesystem. The Docker daemon binds to a Unix socket instead of a TCP port, and by default, that socket is owned by the <code>root</code> user. When you run <code>docker</code> without <code>sudo</code>, your standard user account simply doesn't have the necessary privileges to talk to that socket file at <code>/var/run/docker.sock</code>. Essentially, Linux is doing its job by keeping your user account from poking around in system-level resources, but it definitely makes for a frustrating developer experience when you’re forced to type <code>sudo</code> before every single command.</p>
+
+<p>To fix this for good, you need to add your user to the <code>docker</code> group, which grants you the permissions required to interact with the daemon without needing root access. First, you’ll want to create the group if it doesn't already exist:</p>
+
+<pre><code class="language-bash">
+sudo groupadd docker
+</code></pre>
+
+<p>Next, add your current user to that group so the system recognizes you have the authority to manage Docker:</p>
+
+<pre><code class="language-bash">
+sudo usermod -aG docker $USER
+</code></pre>
+
+<p>Once you’ve done that, you can't just keep running commands immediately. You need to tell the system to apply the new group membership, which usually requires a re-login or a quick refresh. I usually just run this command to activate the changes in my current terminal session:</p>
+
+<pre><code class="language-bash">
+newgrp docker
+</code></pre>
+
+<p>After that, go ahead and test it with <code>docker run hello-world</code>. If you see that "Hello from Docker!" message without typing <code>sudo</code>, you’re officially good to go.</p>
+
+<p>The best way to prevent this headache in the future is to automate your environment setup. I keep a shell script in my dotfiles repository that handles group additions and permission settings whenever I spin up a new machine. Don't rely on your memory for these system tweaks; just script them once and forget about them.</p>
+
+<p>Hope this saves you from losing your mind like I did! Happy coding, and may your containers always run on the first try.</p></div>
+    </div>
+
+    <!-- 中文版 -->
+    <div id="content-zh" style="display:none">
+      <header class="article-header">
+        <div class="card-meta">
+          <span class="card-tag tag-docker">Docker</span>
+          <span class="card-date">2026-12-16</span>
+        </div>
+        <h1>每次打 Docker 指令都要加 sudo？教你一招徹底擺脫這個惡夢</h1>
+        <p class="summary">來源：<a href="https://stackoverflow.com/questions/48957195/how-to-fix-docker-permission-denied" target="_blank" rel="noopener">Stack Overflow ↗</a> · 1421 票</p>
+      </header>
+      <hr class="article-divider" />
+      <div class="article-body"><p>剛開始接觸 Docker 的時候，我真的被這個權限問題搞到快崩潰。記得那天為了趕一個上線 Demo，我手指飛快地敲著鍵盤，結果每次執行 <code>docker run</code> 都跳出一大串紅通通的 <code>Permission denied</code>，當時心裡真的只想罵髒話，明明我就是這台機器的管理員，為什麼還要一直被 Docker 擋在門外？最痛苦的是，有時候為了測試腳本，打到後來連我都忘記到底哪行指令有沒有加 <code>sudo</code>，搞得權限亂七八糟，檔案權限還因此變成了 root 擁有，後續處理起來真的會讓人懷疑人生。</p>
+
+<p>其實這背後的原因很單純，Docker Daemon 預設是綁定在 Unix Socket 上，而這個 socket 檔案的擁有者是 root。當你用普通使用者身份執行指令時，Docker 客戶端會嘗試去存取這個 socket，但因為權限不足，系統理所當然地把你拒之門外。雖然加個 <code>sudo</code> 可以暫時解決，但這不僅麻煩，長期下來還會造成開發環境上的權限災難，真的強烈建議大家不要為了省事就一直硬幹。</p>
+
+<p>要根除這個麻煩，最標準的做法就是把你的使用者帳號加入到 <code>docker</code> 這個群組裡。首先，你得先建立這個群組（如果系統還沒建立的話）：</p>
+<p><code>sudo groupadd docker</code></p>
+
+<p>接著，把當前使用者加進去：</p>
+<p><code>sudo usermod -aG docker $USER</code></p>
+
+<p>處理完這兩步後，關鍵的一步來了：你必須讓系統重新載入群組設定。最快的方法就是直接登出再登入，或者如果你懶得重登，也可以用 <code>newgrp docker</code> 指令來強制生效。你可以試著輸入 <code>docker run hello-world</code> 來驗證，如果螢幕上出現那句熟悉的 "Hello from Docker!"，恭喜你，終於不用再忍受那個討厭的 sudo 了。</p>
+
+<p>關於怎麼預防再次發生，其實最好的習慣就是安裝完 Docker 後，第一件事就是把這個群組權限處理好，把它當作是一個必要的「環境初始化」步驟。以後不管換到哪台新電腦，只要把這行指令寫在你的安裝腳本裡，就能省下之後無數次按 sudo 的時間，把腦力留給更有意義的程式邏輯，別再浪費在跟系統權限搏鬥上了。</p>
+
+<p>這下子指令打起來終於順暢多了，大家趕快去把權限設定好，別再被這種小問題卡住進度啦！</p></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="logo">⚡ CodeFixer Pro</span>
+      <div style="display: flex; gap: 20px; font-size: 0.9rem;">
+        <a href="../about.html" style="color: var(--text-muted); text-decoration: none;">About</a>
+        <a href="../privacy.html" style="color: var(--text-muted); text-decoration: none;">Privacy Policy</a>
+      </div>
+      <p style="margin-top: 15px;">© 2026 CodeFixer Pro. Built for developers worldwide.</p>
+    </div>
+  </footer>
+
+  <script>
+    function switchLang(lang) {
+      document.getElementById('content-en').style.display = lang === 'en' ? 'block' : 'none';
+      document.getElementById('content-zh').style.display = lang === 'zh' ? 'block' : 'none';
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
+    }
+  </script>
+</body>
+</html>

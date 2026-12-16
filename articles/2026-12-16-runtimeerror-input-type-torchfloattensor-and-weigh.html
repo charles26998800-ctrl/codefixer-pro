@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solving the "RuntimeError: Input type and weight type should be the same" in PyTorch | CodeFixer Pro</title>
+  <meta name="description" content="This: device = torch.device(&quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;) model.to(device) for data in dataloader: inputs, labels = d" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="../index.html" class="logo"><span class="logo-icon">⚡</span><span>CodeFixer <em>Pro</em></span></a>
+      <nav><a href="../index.html#articles">Articles</a><a href="../index.html#topics">Topics</a></nav>
+    </div>
+  </header>
+
+  <main class="article-page">
+    <a href="../index.html" class="back-link">← Back to Home</a>
+
+    <!-- 語言切換按鈕 -->
+    <div class="lang-switcher">
+      <button class="lang-btn active" id="btn-en" onclick="switchLang('en')">🇺🇸 English</button>
+      <button class="lang-btn" id="btn-zh" onclick="switchLang('zh')">🇹🇼 繁體中文</button>
+    </div>
+
+    <!-- 英文版 -->
+    <div id="content-en">
+      <header class="article-header">
+        <div class="card-meta">
+          <span class="card-tag tag-ai">AI / PyTorch</span>
+          <span class="card-date">2026-12-16</span>
+        </div>
+        <h1>Solving the "RuntimeError: Input type and weight type should be the same" in PyTorch</h1>
+        <p class="summary">Source: <a href="https://stackoverflow.com/questions/59013109/runtimeerror-input-type-torch-floattensor-and-weight-type-torch-cuda-floatte" target="_blank" rel="noopener">Stack Overflow ↗</a> · 202 votes</p>
+      </header>
+      <hr class="article-divider" />
+      <div class="article-body"><p>I still remember the first time I encountered this error. It was late on a Tuesday, I had been training a custom ResNet architecture for hours, and I finally got the GPU server to spin up, only to be met with that dreaded <code>RuntimeError</code> the moment my training loop hit the first batch. I spent nearly three hours debugging my model architecture and checking my data augmentation pipeline, convinced I had broken a layer, before realizing I’d simply forgotten to move my tensors to the device. It’s one of those "face-palm" moments that every PyTorch developer goes through at least once.</p>
+
+<p>The root cause of this headache is actually quite simple, even if the error message looks intimidating. In PyTorch, your model parameters and your input data must live on the same hardware device to perform operations together. When you call <code>model.to(device)</code>, you are successfully moving your neural network weights to the GPU memory. However, the data coming out of your <code>DataLoader</code> defaults to your CPU's memory as a <code>torch.FloatTensor</code>. When you feed those CPU-bound tensors into your GPU-bound model, PyTorch throws an error because it can't perform matrix multiplication across different memory spaces. They have to be on the same "team" to talk to each other.</p>
+
+<p>To fix this, you need to explicitly move your input tensors to the same device as your model during every iteration of your training loop. I usually handle this right after I pull the data out of the loader. Here is how I structure my loop to make sure everything stays in sync:</p>
+
+<pre><code class="language-python">
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+model.to(device)
+
+for data in dataloader:
+    inputs, labels = data
+    # Move the inputs and labels to the same device as the model
+    inputs = inputs.to(device)
+    labels = labels.to(device)
+    
+    outputs = model(inputs)
+    # ... rest of your training logic
+</code></pre>
+
+<p>If you find yourself constantly moving things around, the best way to prevent this from happening again is to build a small utility function or a wrapper class for your training steps. I personally prefer keeping a reference to the <code>device</code> variable globally or within my trainer class so that I never have to guess where my tensors are. Whenever I write a new project, I also make it a habit to print <code>next(model.parameters()).device</code> at the start of my script; if it doesn't match where I expect my data to be, I know I've missed a line before the loop even starts.</p>
+
+<p>Hope this saves you a few hours of head-scratching. Happy coding and may your gradients always converge!</p></div>
+    </div>
+
+    <!-- 中文版 -->
+    <div id="content-zh" style="display:none">
+      <header class="article-header">
+        <div class="card-meta">
+          <span class="card-tag tag-ai">AI / PyTorch</span>
+          <span class="card-date">2026-12-16</span>
+        </div>
+        <h1>別再跟 GPU 吵架了！解決 PyTorch 最常見的 RuntimeError</h1>
+        <p class="summary">來源：<a href="https://stackoverflow.com/questions/59013109/runtimeerror-input-type-torch-floattensor-and-weight-type-torch-cuda-floatte" target="_blank" rel="noopener">Stack Overflow ↗</a> · 202 票</p>
+      </header>
+      <hr class="article-divider" />
+      <div class="article-body"><p>記得剛開始接觸 PyTorch 時，我為了趕模型訓練進度，熬夜寫了一整套訓練腳本，滿心期待按下執行鍵，結果螢幕才閃過幾行字就直接噴出 <code>RuntimeError: Input type (torch.FloatTensor) and weight type (torch.cuda.FloatTensor) should be the same</code>。那一刻我真的差點崩潰，明明 <code>model.to(device)</code> 都寫了，為什麼還跟我鬧脾氣？盯著螢幕看了半小時，還以為是顯卡壞掉，最後才發現是我自己把資料遺落在 CPU 上，那種在訓練開始前一秒被當頭澆冷水的感覺，真的是工程師最痛的瞬間。</p>
+
+<p>其實說穿了，這問題的核心就是「雞同鴨講」。PyTorch 很嚴格的，它要求參與運算的參數（Weight）跟輸入的資料（Input）必須待在同一個地方。當你把模型送到 GPU（cuda）上，但傳進去的 Tensor 還留在 CPU（FloatTensor）時，PyTorch 就會因為兩邊「溝通不良」而報錯。這就像是你的大腦在跟手腳吵架，一個在雲端運算，另一個卻還在原地不動，程式當然跑不下去。</p>
+
+<p>要解決這個問題，其實只要確保你的資料在進入模型前，也跟著搬到同一個裝置（Device）就好。我通常會在訓練迴圈裡加入一行 <code>to(device)</code>，就像這樣：</p>
+
+<pre><code class="language-python">
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+model.to(device)
+
+for data in dataloader:
+    # 這裡就是關鍵！要把 inputs 和 labels 一起送到你指定的 device
+    inputs, labels = data
+    inputs = inputs.to(device)
+    labels = labels.to(device)
+    
+    outputs = model(inputs)
+    # 剩下的計算邏輯...
+</code></pre>
+
+<p>只要確保 <code>inputs</code> 跟 <code>model</code> 處於同一個 <code>device</code>，這個錯誤就會立刻消失。</p>
+
+<p>為了避免以後再發生這種尷尬的錯誤，我後來養成了一個習慣，就是直接把「搬運資料」這件事封裝在一個小工具函數或是 Data Loader 的處理流程裡。如果你不想每次寫迴圈都手動加 <code>to(device)</code>，也可以在讀取資料時就先設定好，或者乾脆寫一個簡單的 <code>move_to_device</code> 函式，專門處理這些 Tensor 的搬運工作。只要腦袋裡隨時記住「模型在哪，資料就要跟到哪」，以後就不會再被這個問題卡住啦。</p>
+
+<p>搞定這個小毛病後，你的模型就能順順利利地在 GPU 上飛奔了，趕快去試試看吧！</p></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="logo">⚡ CodeFixer Pro</span>
+      <div style="display: flex; gap: 20px; font-size: 0.9rem;">
+        <a href="../about.html" style="color: var(--text-muted); text-decoration: none;">About</a>
+        <a href="../privacy.html" style="color: var(--text-muted); text-decoration: none;">Privacy Policy</a>
+      </div>
+      <p style="margin-top: 15px;">© 2026 CodeFixer Pro. Built for developers worldwide.</p>
+    </div>
+  </footer>
+
+  <script>
+    function switchLang(lang) {
+      document.getElementById('content-en').style.display = lang === 'en' ? 'block' : 'none';
+      document.getElementById('content-zh').style.display = lang === 'zh' ? 'block' : 'none';
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
+    }
+  </script>
+</body>
+</html>
