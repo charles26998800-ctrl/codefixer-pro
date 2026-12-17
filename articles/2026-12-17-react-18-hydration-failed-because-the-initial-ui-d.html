@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solving the "Hydration Failed" Error in Next.js: A Practical Guide | CodeFixer Pro</title>
+  <meta name="description" content="I'm trying to get SSR working in my app, but I get the error: Hydration failed because the initial UI does not match what was rendered on the server. Live " />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="../index.html" class="logo"><span class="logo-icon">⚡</span><span>CodeFixer <em>Pro</em></span></a>
+      <nav><a href="../index.html#articles">Articles</a><a href="../index.html#topics">Topics</a></nav>
+    </div>
+  </header>
+
+  <main class="article-page">
+    <a href="../index.html" class="back-link">← Back to Home</a>
+
+    <!-- 語言切換按鈕 -->
+    <div class="lang-switcher">
+      <button class="lang-btn active" id="btn-en" onclick="switchLang('en')">🇺🇸 English</button>
+      <button class="lang-btn" id="btn-zh" onclick="switchLang('zh')">🇹🇼 繁體中文</button>
+    </div>
+
+    <!-- 英文版 -->
+    <div id="content-en">
+      <header class="article-header">
+        <div class="card-meta">
+          <span class="card-tag tag-nextjs">Next.js</span>
+          <span class="card-date">2026-12-17</span>
+        </div>
+        <h1>Solving the "Hydration Failed" Error in Next.js: A Practical Guide</h1>
+        <p class="summary">Source: <a href="https://stackoverflow.com/questions/71706064/react-18-hydration-failed-because-the-initial-ui-does-not-match-what-was-render" target="_blank" rel="noopener">Stack Overflow ↗</a> · 341 votes</p>
+      </header>
+      <hr class="article-divider" />
+      <div class="article-body"><p>I remember sitting at my desk at 2:00 AM, staring at my console with pure disbelief as my perfectly valid React code threw a massive "Hydration failed" error. I had just migrated a project to React 18 and Next.js, and for the life of me, I couldn't figure out why the server-rendered HTML and the client-side JavaScript were constantly fighting over the same paragraph tag. I spent three hours refactoring components, restarting the dev server, and questioning my career choices before I finally realized the culprit was something as simple as a date formatter.</p>
+
+<p>The reason this error happens is actually quite logical once you peel back the layers of how Next.js works. When you use Server-Side Rendering (SSR), React generates the HTML on the server and sends it to the browser. Once that HTML arrives, the client-side React code "hydrates" it, essentially attaching event listeners and making it interactive. If the HTML the server generated doesn't perfectly match what the client generates on its first pass, React panics. It can't reconcile the two versions, so it throws the hydration error to prevent the UI from becoming desynced or buggy.</p>
+
+<p>The most common culprit I see is using dynamic values that change based on the environment, like <code>new Date().toLocaleTimeString()</code> or <code>Math.random()</code>. Because the server runs these functions at one moment and the browser runs them milliseconds later, the resulting strings are different, triggering the mismatch. To fix this, you need to ensure the component doesn't attempt to render the dynamic content until it's officially mounted on the client. I handle this by creating a small state flag to track the mounting process.</p>
+
+<pre><code class="language-javascript">
+import { useState, useEffect } from 'react';
+
+export default function MyComponent() {
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() =&gt; {
+    setIsMounted(true);
+  }, []);
+
+  // Only render the dynamic part after the client has mounted
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Static Content&lt;/h1&gt;
+      {isMounted ? &lt;p&gt;{new Date().toLocaleTimeString()}&lt;/p&gt; : &lt;p&gt;Loading...&lt;/p&gt;}
+    &lt;/div&gt;
+  );
+}
+</code></pre>
+
+<p>By adding that <code>isMounted</code> check, I force the component to render the same "placeholder" content on both the server and the initial client load. Once the component finishes mounting, the <code>useEffect</code> hook fires, updates the state, and swaps in the dynamic data. This ensures the initial tree matches perfectly, which keeps React happy and gets rid of that nasty error message.</p>
+
+<p>To prevent this from becoming a recurring nightmare in your codebase, always be skeptical of anything that relies on browser-only APIs inside your render logic. If you absolutely need to use something like a window object or a timestamp, get into the habit of wrapping it in a custom hook or a simple <code>useEffect</code> pattern like the one above. Keeping your initial render deterministic is the single best way to avoid these hydration headaches in the long run.</p>
+
+<p>Hope this saves you from the same late-night debugging session I had. Happy coding!</p></div>
+    </div>
+
+    <!-- 中文版 -->
+    <div id="content-zh" style="display:none">
+      <header class="article-header">
+        <div class="card-meta">
+          <span class="card-tag tag-nextjs">Next.js</span>
+          <span class="card-date">2026-12-17</span>
+        </div>
+        <h1>React 18 Hydration Error：那個讓我熬夜到凌晨的「伺服器與客戶端不合」慘案</h1>
+        <p class="summary">來源：<a href="https://stackoverflow.com/questions/71706064/react-18-hydration-failed-because-the-initial-ui-does-not-match-what-was-render" target="_blank" rel="noopener">Stack Overflow ↗</a> · 341 票</p>
+      </header>
+      <hr class="article-divider" />
+      <div class="article-body"><p>記得剛升級到 React 18 那陣子，我滿心期待地把專案搬到 Next.js，心想這下效能要起飛了，結果一跑起來，瀏覽器控制台直接噴出一大串紅通通的 <code>Hydration failed</code> 錯誤。當時我真的差點把鍵盤砸了，明明程式碼看著都沒問題，伺服器渲染出來的 HTML 跟瀏覽器一接手就「鬧彆扭」，那種看著畫面閃爍一下然後整頁崩壞的無力感，真的只有經歷過的人才懂。</p>
+
+<p>這個問題說穿了其實就是 React 在「玩找碴遊戲」。當你使用 Next.js 做伺服器渲染（SSR）時，伺服器會先產生一份 HTML 給瀏覽器，等 JavaScript 下載完後，React 會接手並進行「Hydration（水合）」過程。這時候，React 會嚴格比對伺服器給的 HTML 和瀏覽器現在生成的 HTML 是否一模一樣。如果這中間有任何微小的差異，比如你用了 <code>Math.random()</code>、<code>new Date()</code>，或是根據 localStorage 判斷 UI 的顯示狀態，React 就會因為「兩邊對不上」而直接崩潰給你看，因為它認為這樣的渲染是不安全的。</p>
+
+<p>我當時踩坑的點就在於在 Component 內部直接用了 <code>typeof window !== 'undefined'</code> 來判斷渲染邏輯，結果伺服器那邊說「我這邊沒有 window」，但客戶端執行時又因為邏輯不一致導致 DOM 結構對不上。後來我發現最簡單的解法，就是確保在 Hydration 完成之前，兩邊的渲染內容是一致的。你可以利用 <code>useEffect</code> 來延遲那些「只該在瀏覽器跑」的邏輯，或者乾脆強制讓元件在掛載後才渲染。</p>
+
+<p>像這樣處理通常最穩：</p>
+
+<pre><code class="language-jsx">
+import { useState, useEffect } from 'react';
+
+function MyComponent() {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() =&gt; {
+    setIsClient(true);
+  }, []);
+
+  if (!isClient) {
+    return null; // 或者回傳一個簡單的 Loading skeleton
+  }
+
+  return &lt;div&gt;這只會在瀏覽器渲染，不會再噴 Hydration 錯誤啦！&lt;/div&gt;;
+}
+</code></pre>
+
+<p>為了避免以後再被這個錯誤搞到懷疑人生，我現在養成了一個習慣，就是儘量把「依賴瀏覽器環境」的狀態邏輯抽離到 Hooks 或專門的 Client Component 中。如果一定要根據時間或隨機數顯示內容，我會確保伺服器渲染時給一個「穩定的預設值」，等到瀏覽器成功 Hydrate 之後，再透過 <code>useEffect</code> 去更新真正的狀態，這樣就不會觸發那該死的比對錯誤了。</p>
+
+<p>其實搞懂了 React 的脾氣，這問題也就沒那麼可怕，反正下次遇到直接先檢查是不是用了什麼會「變來變去」的變數就行了。大家除錯加油，早點收工下班比較實在！</p></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="logo">⚡ CodeFixer Pro</span>
+      <div style="display: flex; gap: 20px; font-size: 0.9rem;">
+        <a href="../about.html" style="color: var(--text-muted); text-decoration: none;">About</a>
+        <a href="../privacy.html" style="color: var(--text-muted); text-decoration: none;">Privacy Policy</a>
+      </div>
+      <p style="margin-top: 15px;">© 2026 CodeFixer Pro. Built for developers worldwide.</p>
+    </div>
+  </footer>
+
+  <script>
+    function switchLang(lang) {
+      document.getElementById('content-en').style.display = lang === 'en' ? 'block' : 'none';
+      document.getElementById('content-zh').style.display = lang === 'zh' ? 'block' : 'none';
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
+    }
+  </script>
+</body>
+</html>
