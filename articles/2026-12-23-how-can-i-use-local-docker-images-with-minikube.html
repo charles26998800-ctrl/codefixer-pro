@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Use Local Docker Images with Minikube Without Pushing to a Registry | CodeFixer Pro</title>
+  <meta name="description" content="I have several Docker images that I want to use with Minikube . I don't want to first have to upload and then download the same image instead of just using" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="../index.html" class="logo"><span class="logo-icon">⚡</span><span>CodeFixer <em>Pro</em></span></a>
+      <nav><a href="../index.html#articles">Articles</a><a href="../index.html#topics">Topics</a></nav>
+    </div>
+  </header>
+
+  <main class="article-page">
+    <a href="../index.html" class="back-link">← Back to Home</a>
+
+    <!-- 語言切換按鈕 -->
+    <div class="lang-switcher">
+      <button class="lang-btn active" id="btn-en" onclick="switchLang('en')">🇺🇸 English</button>
+      <button class="lang-btn" id="btn-zh" onclick="switchLang('zh')">🇹🇼 繁體中文</button>
+    </div>
+
+    <!-- 英文版 -->
+    <div id="content-en">
+      <header class="article-header">
+        <div class="card-meta">
+          <span class="card-tag tag-docker">Kubernetes</span>
+          <span class="card-date">2026-12-23</span>
+        </div>
+        <h1>How to Use Local Docker Images with Minikube Without Pushing to a Registry</h1>
+        <p class="summary">Source: <a href="https://stackoverflow.com/questions/42564058/how-can-i-use-local-docker-images-with-minikube" target="_blank" rel="noopener">Stack Overflow ↗</a> · 690 votes</p>
+      </header>
+      <hr class="article-divider" />
+      <div class="article-body"><p>I remember the first time I set up a local Kubernetes cluster, I spent a solid three hours banging my head against the wall because my pods kept stuck in <code>ImagePullBackOff</code>. I was convinced my YAML was perfect, but I hadn't realized that Minikube was literally trying to fetch my local image from the public internet, which obviously didn't exist there. It’s one of those "aha!" moments that makes you feel like a total rookie for a second, but it’s a rite of passage for every K8s developer.</p>
+
+<p>The reason this happens is actually quite logical once you peek under the hood: Minikube runs inside its own isolated virtual machine or container environment. Even though you’ve built an image on your laptop, the Docker daemon inside that VM has no idea your host machine even exists. When your Kubernetes manifest tells Minikube to pull an image, it looks at its own internal registry first, fails to find it, and then tries to reach out to Docker Hub. Since your image isn't pushed anywhere, the cluster just sits there waiting for a download that will never come.</p>
+
+<p>The quickest way I’ve found to bridge this gap is to point your local shell directly at the Docker daemon running inside Minikube. By running the <code>eval</code> command, you’re essentially telling your terminal, "Hey, stop talking to my local Docker and start talking to the one inside the cluster."</p>
+
+<pre><code class="language-bash">
+eval $(minikube docker-env)
+</code></pre>
+
+<p>Once you run that, any <code>docker build</code> command you execute will build the image directly inside the Minikube environment. After you’ve built your image, make sure your Kubernetes deployment sets <code>imagePullPolicy: IfNotPresent</code> or <code>Never</code>. If you keep it as <code>Always</code>, Kubernetes will still try to reach out to the registry, which will fail because your image is local-only. I’ve been burned by that specific setting more times than I care to admit.</p>
+
+<p>To keep this from being a recurring headache, I always create a small shell alias or a Makefile task to handle the build process. If you’re working on a team, consider using a local registry mirror or a tool like <code>skaffold</code>, which automates this entire dance for you. It’ll save you from the manual context-switching and ensure your local development loop stays lightning fast.</p>
+
+<p>Hope this clears up the confusion and saves you those hours of debugging I had to waste. Happy coding and good luck with your cluster!</p></div>
+    </div>
+
+    <!-- 中文版 -->
+    <div id="content-zh" style="display:none">
+      <header class="article-header">
+        <div class="card-meta">
+          <span class="card-tag tag-docker">Kubernetes</span>
+          <span class="card-date">2026-12-23</span>
+        </div>
+        <h1>別再把 image 推上 Docker Hub 了！Minikube 使用本地映像檔的正確姿勢</h1>
+        <p class="summary">來源：<a href="https://stackoverflow.com/questions/42564058/how-can-i-use-local-docker-images-with-minikube" target="_blank" rel="noopener">Stack Overflow ↗</a> · 690 票</p>
+      </header>
+      <hr class="article-divider" />
+      <div class="article-body"><p>記得剛開始碰 Kubernetes 的時候，為了測試一個小小的功能改動，我每次都要 <code>docker build</code> 然後 <code>docker push</code> 到 Docker Hub，再從 Minikube 那邊 <code>kubectl delete pod</code> 讓它重新拉取。最慘的一次，我為了修一個 typo 改了五分鐘代碼，結果光是等待 image 上傳和下載就耗掉快半小時，看著進度條在那邊慢吞吞地跑，真的會懷疑人生，差點直接把電腦螢幕給砸了。</p>
+
+<p>其實會發生這種「鬼打牆」的情況，是因為 Minikube 本質上是一個跑在虛擬機（或容器）裡的獨立集群。當你在電腦終端機輸入 <code>docker build</code> 時，你的 image 是存在宿主機的 Docker daemon 裡，但 Minikube 的環境完全看不到這些東西。它就像是一個關在籠子裡的小世界，你沒把鏡像送進去，它當然只能去網路上找，這就是為什麼你明明就在本地建好了，它卻一直報 <code>ImagePullBackOff</code> 的原因。</p>
+
+<p>後來我終於受不了這種低效率的開發節奏，發現了最簡單的解法。其實你不需要改任何設定，只要在 build 之前先告訴終端機：「嘿，請把這些東西存進 Minikube 的 Docker 環境裡」，一切問題就解決了。只要在執行指令前先下這行：</p>
+
+<pre><code class="language-bash">
+eval $(minikube docker-env)
+</code></pre>
+
+<p>執行這行之後，你的終端機就會暫時切換到 Minikube 內部的 Docker daemon。這時候你再執行 <code>docker build -t my-app:v1 .</code>，這個 image 就會直接被建立在 Minikube 看得到的地方。這時候你在 YAML 檔裡的 <code>imagePullPolicy</code> 記得設成 <code>IfNotPresent</code>，這樣 Kubernetes 就會乖乖用你剛剛建好的本地版本，完全不需要去網路拉取，那個速度真的是快到讓你感動落淚。</p>
+
+<p>為了不要每次開新終端機都要重新打這串指令，我現在習慣在 <code>.zshrc</code> 或 <code>.bashrc</code> 裡面加個 alias，或者乾脆養成習慣，只要打開開發環境就先執行一次。另外，如果你的專案比較複雜，也可以考慮用 <code>minikube image load <image-name></code> 這個指令，它雖然稍微慢一點，但勝在穩定，不用擔心環境變數切換來切換去的問題。</p>
+
+<p>希望這些小撇步能幫你省下不少盯著進度條發呆的時間，祝大家部署順利，Bug 少少！</p></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="logo">⚡ CodeFixer Pro</span>
+      <div style="display: flex; gap: 20px; font-size: 0.9rem;">
+        <a href="../about.html" style="color: var(--text-muted); text-decoration: none;">About</a>
+        <a href="../privacy.html" style="color: var(--text-muted); text-decoration: none;">Privacy Policy</a>
+      </div>
+      <p style="margin-top: 15px;">© 2026 CodeFixer Pro. Built for developers worldwide.</p>
+    </div>
+  </footer>
+
+  <script>
+    function switchLang(lang) {
+      document.getElementById('content-en').style.display = lang === 'en' ? 'block' : 'none';
+      document.getElementById('content-zh').style.display = lang === 'zh' ? 'block' : 'none';
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
+    }
+  </script>
+</body>
+</html>
