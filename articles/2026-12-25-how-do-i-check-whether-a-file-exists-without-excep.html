@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Check If a File Exists in Python Without Using Try-Except | CodeFixer Pro</title>
+  <meta name="description" content="How do I check whether a file exists or not, without using the try statement?" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="../index.html" class="logo"><span class="logo-icon">⚡</span><span>CodeFixer <em>Pro</em></span></a>
+      <nav><a href="../index.html#articles">Articles</a><a href="../index.html#topics">Topics</a></nav>
+    </div>
+  </header>
+
+  <main class="article-page">
+    <a href="../index.html" class="back-link">← Back to Home</a>
+
+    <!-- 語言切換按鈕 -->
+    <div class="lang-switcher">
+      <button class="lang-btn active" id="btn-en" onclick="switchLang('en')">🇺🇸 English</button>
+      <button class="lang-btn" id="btn-zh" onclick="switchLang('zh')">🇹🇼 繁體中文</button>
+    </div>
+
+    <!-- 英文版 -->
+    <div id="content-en">
+      <header class="article-header">
+        <div class="card-meta">
+          <span class="card-tag tag-python">Python</span>
+          <span class="card-date">2026-12-25</span>
+        </div>
+        <h1>How to Check If a File Exists in Python Without Using Try-Except</h1>
+        <p class="summary">Source: <a href="https://stackoverflow.com/questions/82831/how-do-i-check-whether-a-file-exists-without-exceptions" target="_blank" rel="noopener">Stack Overflow ↗</a> · 7352 votes</p>
+      </header>
+      <hr class="article-divider" />
+      <div class="article-body"><p>Back when I was still cutting my teeth on Python, I spent a solid three hours debugging a script that was supposed to process local logs. I kept wrapping every file operation in massive try-except blocks because I thought that was the "Pythonic" way to handle missing files, but my logs were becoming an unreadable nightmare of nested errors. I remember staring at my screen at 2 AM, frustrated that my simple utility script looked like a convoluted mess just to verify a file path existed before reading it.</p>
+
+<p>The reason we run into this friction is that Python’s philosophy is famously "Easier to Ask for Forgiveness than Permission" (EAFP). The core language design pushes you toward just trying to open the file and catching the <code>FileNotFoundError</code> if it fails. While that’s technically robust because it avoids race conditions, it’s often overkill for simple scripts or CLI tools where you just want a quick boolean check to avoid cluttering your console with stack traces. When you’re just iterating through a directory or checking a config path, sometimes you just want a clean <code>True</code> or <code>False</code> without the overhead of an exception handler.</p>
+
+<p>I eventually moved away from the try-except clutter by adopting the <code>pathlib</code> module, which has been the standard way to handle filesystem paths since Python 3.4. It’s elegant, object-oriented, and makes the code read like plain English. If I need to check if a file exists, I simply import <code>Path</code> and call the <code>.exists()</code> method.</p>
+
+<pre><code class="language-python">
+from pathlib import Path
+
+file_path = Path("config.json")
+
+if file_path.exists():
+    print("The file is right where it belongs.")
+else:
+    print("No file found, moving on.")
+</code></pre>
+
+<p>If you’re working on a legacy project or just prefer the older <code>os</code> module style, you can achieve the exact same result using <code>os.path.isfile()</code>. It’s a bit more "C-style," but it’s incredibly fast and gets the job done without any extra ceremony.</p>
+
+<pre><code class="language-python">
+import os
+
+if os.path.isfile("data.csv"):
+    print("Found it!")
+</code></pre>
+
+<p>To prevent this from becoming a headache in the future, my best advice is to embrace <code>pathlib</code> for almost all your path manipulations. It handles cross-platform differences between Windows and Linux automatically, which saves you from those "it works on my machine" bugs that happen when you hardcode forward slashes into your path strings. Stop fighting with exceptions for simple existence checks and let your code breathe a little.</p>
+
+<p>Happy coding, and I hope this saves you those three hours I lost back in the day!</p></div>
+    </div>
+
+    <!-- 中文版 -->
+    <div id="content-zh" style="display:none">
+      <header class="article-header">
+        <div class="card-meta">
+          <span class="card-tag tag-python">Python</span>
+          <span class="card-date">2026-12-25</span>
+        </div>
+        <h1>Python 檢查檔案是否存在，真的非得用 try-except 嗎？</h1>
+        <p class="summary">來源：<a href="https://stackoverflow.com/questions/82831/how-do-i-check-whether-a-file-exists-without-exceptions" target="_blank" rel="noopener">Stack Overflow ↗</a> · 7352 票</p>
+      </header>
+      <hr class="article-divider" />
+      <div class="article-body"><p>記得剛轉職成後端工程師沒多久，那時候寫的一個自動化腳本因為頻繁讀取外部設定檔，為了保險起見，我把整個邏輯包在 <code>try-except FileNotFoundError</code> 裡面。結果呢？那個腳本跑起來像是在慢動作重播，效能差到我差點在辦公室崩潰。最慘的是，因為過度濫用異常處理，當我真的發生其他邏輯錯誤時，因為被這個 try 擋住而默默吃掉，導致我花了一個下午在修一個根本不存在的「虛假 bug」，那種被自己蠢哭的感覺，至今記憶猶新。</p>
+
+<p>其實很多人問過我，為什麼檢查檔案存在這件事，在 Python 裡會變得這麼尷尬。這背後的原因，其實跟 Python 的設計哲學有關。Python 官方一直推崇「EAFP」（請求寬恕比請求許可更容易），所以很多人習慣直接去操作檔案，然後抓異常。但在某些情境下，比如你需要頻繁檢查檔案狀態，或是你單純不喜歡程式碼結構被太多 try-except 打亂，這種寫法真的會讓程式碼看起來像一團雜亂的義大利麵。</p>
+
+<p>後來我發現，與其在那邊死守著 try-except，不如擁抱 Python 的 <code>pathlib</code> 模組。這真的是我用過最優雅的解決方案了，它讓檢查檔案這件事變得像是在讀英文句子一樣自然。你只需要導入 <code>pathlib</code>，把路徑包成一個物件，然後呼叫 <code>.exists()</code> 就行了。</p>
+
+<pre><code class="language-python">
+from pathlib import Path
+
+file_path = Path("my_config.json")
+
+if file_path.exists():
+    print("檔案還在，安全過關！")
+else:
+    print("檔案不見了，趕快去檢查伺服器路徑...")
+</code></pre>
+
+<p>如果你是在維護一些比較舊的專案，或者習慣用 <code>os</code> 模組，其實 <code>os.path.exists()</code> 也是完全沒問題的，雖然它比較老派，但對於只是想單純判斷檔案是否存在來說，效率其實跟 <code>pathlib</code> 不相上下，也不需要處理繁瑣的例外狀況。</p>
+
+<p>為了避免這種「檢查完檔案，下一秒檔案就被刪掉」的 Race Condition（競爭狀態），我後來學會了一個心法：檢查歸檢查，但在真正開啟檔案讀寫時，還是要保持警覺。我現在的做法是，除非檔案檢查只是為了顯示 UI 狀態，否則我會盡量把「檢查」與「開啟」放在同一個區塊內處理，或者乾脆寫個簡單的邏輯判斷，不要讓程式在檢查之後才去思考下一步。</p>
+
+<p>反正寫程式就是這樣，坑踩多了，自然就知道怎麼避開了，下次遇到這種問題直接用 <code>pathlib</code> 就對了，保證清爽很多！</p></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="logo">⚡ CodeFixer Pro</span>
+      <div style="display: flex; gap: 20px; font-size: 0.9rem;">
+        <a href="../about.html" style="color: var(--text-muted); text-decoration: none;">About</a>
+        <a href="../privacy.html" style="color: var(--text-muted); text-decoration: none;">Privacy Policy</a>
+      </div>
+      <p style="margin-top: 15px;">© 2026 CodeFixer Pro. Built for developers worldwide.</p>
+    </div>
+  </footer>
+
+  <script>
+    function switchLang(lang) {
+      document.getElementById('content-en').style.display = lang === 'en' ? 'block' : 'none';
+      document.getElementById('content-zh').style.display = lang === 'zh' ? 'block' : 'none';
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
+    }
+  </script>
+</body>
+</html>
