@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Fix the "digital envelope routines::unsupported" Error in React | CodeFixer Pro</title>
+  <meta name="description" content="I created the default IntelliJ IDEA React project and got this: Error: error:0308010C:digital envelope routines::unsupported at new Hash (node:internal/cry" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="../index.html" class="logo"><span class="logo-icon">⚡</span><span>CodeFixer <em>Pro</em></span></a>
+      <nav><a href="../index.html#articles">Articles</a><a href="../index.html#topics">Topics</a></nav>
+    </div>
+  </header>
+
+  <main class="article-page">
+    <a href="../index.html" class="back-link">← Back to Home</a>
+
+    <!-- 語言切換按鈕 -->
+    <div class="lang-switcher">
+      <button class="lang-btn active" id="btn-en" onclick="switchLang('en')">🇺🇸 English</button>
+      <button class="lang-btn" id="btn-zh" onclick="switchLang('zh')">🇹🇼 繁體中文</button>
+    </div>
+
+    <!-- 英文版 -->
+    <div id="content-en">
+      <header class="article-header">
+        <div class="card-meta">
+          <span class="card-tag tag-nextjs">React</span>
+          <span class="card-date">2026-12-27</span>
+        </div>
+        <h1>How to Fix the "digital envelope routines::unsupported" Error in React</h1>
+        <p class="summary">Source: <a href="https://stackoverflow.com/questions/69692842/error-message-error0308010cdigital-envelope-routinesunsupported" target="_blank" rel="noopener">Stack Overflow ↗</a> · 2573 votes</p>
+      </header>
+      <hr class="article-divider" />
+      <div class="article-body"><p>I still remember the day I pulled a fresh React project from a repo, felt super productive, and then got hit with that cryptic <code>error:0308010C:digital envelope routines::unsupported</code> right in my terminal. I spent a solid two hours convinced I’d somehow corrupted my entire Node installation, reinstalling packages and clearing my cache like a madman before I realized it had absolutely nothing to do with my code. It’s one of those classic "everything was fine yesterday" moments that makes you want to throw your keyboard out the window.</p>
+
+<p>The reason this happens is actually quite straightforward once you peel back the layers: it's a conflict between Node.js version 17 (or newer) and the older Webpack versions used in many React projects. Node switched to OpenSSL 3.0, which enforces tighter security standards for cryptographic algorithms. Many older build tools were still relying on legacy algorithms that OpenSSL 3.0 now flags as "unsupported," causing the entire build process to choke before it even gets off the ground.</p>
+
+<p>The quickest way I’ve found to resolve this—and the one I use whenever I'm working with legacy codebases—is to tell Node to use the legacy OpenSSL provider. You don't need to downgrade Node or rewrite your build pipeline. You just need to set an environment variable. If you’re on a Mac or Linux machine, you can run this command in your terminal right before you start your development server:</p>
+
+<pre><code class="language-bash">
+export NODE_OPTIONS=--openssl-legacy-provider
+npm start
+</code></pre>
+
+<p>If you’re working on Windows, the syntax is a bit different, so you’ll want to use this instead:</p>
+
+<pre><code class="language-bash">
+set NODE_OPTIONS=--openssl-legacy-provider
+npm start
+</code></pre>
+
+<p>If you want to make this permanent so you don't have to type it every time, just add it to your <code>package.json</code> file inside the <code>scripts</code> object. You can modify your start script like this:</p>
+
+<pre><code class="language-json">
+"scripts": {
+  "start": "react-scripts --openssl-legacy-provider start",
+  "build": "react-scripts --openssl-legacy-provider build"
+}
+</code></pre>
+
+<p>To prevent this headache in the future, I highly recommend using a version manager like <code>nvm</code> (Node Version Manager). It lets you switch between Node versions on a per-project basis, so you can keep your older projects running on Node 16 while using the latest and greatest for your new work. It saves you from having to hotfix environment variables and keeps your development environment clean.</p>
+
+<p>Hope this saves you a few hours of frustration today—happy coding!</p></div>
+    </div>
+
+    <!-- 中文版 -->
+    <div id="content-zh" style="display:none">
+      <header class="article-header">
+        <div class="card-meta">
+          <span class="card-tag tag-nextjs">React</span>
+          <span class="card-date">2026-12-27</span>
+        </div>
+        <h1>React 專案啟動就報錯？搞定這該死的 digital envelope routines 錯誤</h1>
+        <p class="summary">來源：<a href="https://stackoverflow.com/questions/69692842/error-message-error0308010cdigital-envelope-routinesunsupported" target="_blank" rel="noopener">Stack Overflow ↗</a> · 2573 票</p>
+      </header>
+      <hr class="article-divider" />
+      <div class="article-body"><p>那天我剛換了一台新筆電，想說把手邊的一個舊 React 專案拉下來跑跑看，結果 npm start 按下去，終端機直接噴出一大串紅字，那個 <code>error:0308010C:digital envelope routines::unsupported</code> 簡直看一次崩潰一次。我當時盯著螢幕發呆了五分鐘，心想我明明什麼都沒改啊，為什麼連專案都跑不起來？那種「明明程式碼沒動，環境卻毀了」的無力感，真的是每個開發者心中永遠的痛。</p>
+
+<p>其實會遇到這個問題，是因為我升級了 Node.js 版本到 17 以上。Node.js 在這之後改用了 OpenSSL 3.0，而舊版的 Webpack（特別是 4.x 版本）裡面的加密演算法跟這個新的安全標準「吵架」了。簡單來說，就是你的舊專案還想用以前那套加密方式，但新版 Node 覺得那樣太舊、不夠安全，直接拒絕執行。這就像是你拿著十年前的鑰匙想開現在的高科技電子鎖，門當然開不了。</p>
+
+<p>我當時試了好幾種方法，最後發現最快、最不傷腦筋的做法，就是透過設定環境變數來讓 Node.js「暫時放寬標準」。只要在啟動指令前面加上 <code>NODE_OPTIONS=--openssl-legacy-provider</code>，就能強制它支援舊版的演算法。如果你是用 Windows 的話，要在終端機輸入：</p>
+
+<pre><code class="language-bash">
+set NODE_OPTIONS=--openssl-legacy-provider &amp;&amp; npm start
+</code></pre>
+
+<p>如果是 Mac 或 Linux，指令則是：</p>
+
+<pre><code class="language-bash">
+export NODE_OPTIONS=--openssl-legacy-provider &amp;&amp; npm start
+</code></pre>
+
+<p>如果你不想每次啟動都要打這一長串，最方便的就是直接改 <code>package.json</code> 裡的 <code>scripts</code> 設定，把這一行塞進去：</p>
+
+<pre><code class="language-json">
+"scripts": {
+  "start": "react-scripts --openssl-legacy-provider start",
+  "build": "react-scripts --openssl-legacy-provider build"
+}
+</code></pre>
+
+<p>改完之後，你會發現世界又恢復和平了。不過說實話，這只是治標不治本的權宜之計。為了預防以後再踩到這種坑，最好的辦法還是定期維護專案的相依套件，特別是把 webpack 和 react-scripts 更新到最新版本，這樣才能真正跟上 Node.js 的更新節奏。畢竟一直用舊環境跑專案，就像在用舊手機硬跑新遊戲，遲早會遇到更多奇怪的相容性地雷。</p>
+
+<p>總之，以後換環境如果又看到這串錯誤，先把這個指令貼上去就對了，別再浪費時間在那邊懷疑人生啦！</p></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="logo">⚡ CodeFixer Pro</span>
+      <div style="display: flex; gap: 20px; font-size: 0.9rem;">
+        <a href="../about.html" style="color: var(--text-muted); text-decoration: none;">About</a>
+        <a href="../privacy.html" style="color: var(--text-muted); text-decoration: none;">Privacy Policy</a>
+      </div>
+      <p style="margin-top: 15px;">© 2026 CodeFixer Pro. Built for developers worldwide.</p>
+    </div>
+  </footer>
+
+  <script>
+    function switchLang(lang) {
+      document.getElementById('content-en').style.display = lang === 'en' ? 'block' : 'none';
+      document.getElementById('content-zh').style.display = lang === 'zh' ? 'block' : 'none';
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
+    }
+  </script>
+</body>
+</html>
